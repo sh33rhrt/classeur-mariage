@@ -1,0 +1,13 @@
+{
+  "name": "classeur-mariage",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Le Classeur : organisation du jour J (déroulé, matériel, cartons, équipe, prestataires) avec base partagée.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

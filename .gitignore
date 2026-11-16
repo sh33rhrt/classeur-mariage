@@ -1,0 +1,5 @@
+# Les données du mariage restent sur votre ordinateur, jamais sur GitHub
+data/
+node_modules/
+.DS_Store
+*.log
