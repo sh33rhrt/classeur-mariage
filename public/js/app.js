@@ -44,8 +44,8 @@ function sidebar(route) {
     <button type="button" class="btn btn-red" data-act="${act(openAddChooser)}">+ Ajouter</button>
     <div class="side-foot">
       <div class="who">Connecté·e : <strong>${esc(store.me)}</strong> · <button type="button" class="link-light" data-act="${act(() => { setMe(''); render(); })}">changer</button></div>
-      <div class="sync"><span class="sync-dot${store.online ? ' on' : ''}"></span>${store.online ? 'Synchronisé en direct' : 'Hors connexion : reconnexion…'}</div>
-      <a href="#/reglages" class="link-light">Réglages</a>
+      <div class="sync"><span class="sync-dot${store.online ? ' on' : ''}"></span>${store.online ? (store.info && store.info.realtime === 'poll' ? 'Synchronisé' : 'Synchronisé en direct') : 'Hors connexion : reconnexion…'}</div>
+      <div class="row-gap"><a href="#/reglages" class="link-light">Réglages</a>${store.info && store.info.passwordRequired ? `<button type="button" class="link-light" data-act="${act(() => { setKey(''); location.reload(); })}">Se déconnecter</button>` : ''}</div>
     </div>`;
 }
 

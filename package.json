@@ -1,11 +1,15 @@
 {
   "name": "classeur-mariage",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
+  "type": "module",
   "description": "Le Classeur : organisation du jour J (déroulé, matériel, cartons, équipe, prestataires) avec base partagée.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.7.0"
   },
   "engines": {
     "node": ">=18"

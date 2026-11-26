@@ -2,9 +2,7 @@
 // base() : la structure (réglages, zones, rôles, kits types) sans contenu personnel.
 // demo() : un exemple complet pour tester toutes les fonctions (bouton dans Réglages).
 
-'use strict';
-
-const CATEGORIES = ['Déco', 'Papeterie', 'Cérémonie civile', 'Cérémonie laotienne', 'Cérémonie marocaine', 'Confessionnal', 'Tenues', 'Technique', 'Boîte à outils', 'Kit urgence', 'Autre'];
+export const CATEGORIES = ['Déco', 'Papeterie', 'Cérémonie civile', 'Cérémonie laotienne', 'Cérémonie marocaine', 'Confessionnal', 'Tenues', 'Technique', 'Boîte à outils', 'Kit urgence', 'Autre'];
 
 function settings() {
   return {
@@ -20,7 +18,7 @@ function settings() {
 
 const L = (name, qty, done) => ({ id: Math.random().toString(36).slice(2, 9), name, qty, done: !!done });
 
-function base() {
+export function base() {
   return {
     settings: settings(),
     zones: [
@@ -61,7 +59,7 @@ function base() {
   };
 }
 
-function demo() {
+export function demo() {
   const d = base();
   const P = d.people;
   P[0].name = 'Camille'; // prénoms fictifs pour l'exemple
@@ -134,4 +132,3 @@ function demo() {
   return d;
 }
 
-module.exports = { base, demo, CATEGORIES };

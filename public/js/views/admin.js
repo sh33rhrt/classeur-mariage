@@ -1,6 +1,6 @@
 // Historique (avec retour en arrière) et réglages.
-import { esc, act, pill, timeAgo, dayGroup, fmtTime, dayLabel, ITEM_STATUS, VENDOR_STATUS } from '../util.js';
-import { store, undo, listSnapshots, createSnapshot, restoreSnapshot, resetAll, setSettings, personShort, zoneName, boxLabel, byId } from '../store.js';
+import { esc, act, pill, timeAgo, dayGroup, fmtTime, dayLabel, ITEM_STATUS, VENDOR_STATUS, toast } from '../util.js';
+import { store, undo, listSnapshots, createSnapshot, restoreSnapshot, resetAll, importCopy, setSettings, personShort, zoneName, boxLabel, byId } from '../store.js';
 import { describe, avatar } from './home.js';
 import { zoneForm } from '../forms.js';
 
@@ -99,12 +99,16 @@ export function reglages() {
     </div>
     <div class="col-2 stack">
       <section class="card stack-sm"><h2>Adresse de l'app</h2>
+        ${info.hosted ? `<p class="small">En ligne, protégée par mot de passe :<br><strong>${esc(location.origin)}</strong></p>` : ''}
         ${(info.lanUrls || []).length ? `<p class="small">Depuis un téléphone sur le même wifi :<br>${info.lanUrls.map((u) => `<strong>${esc(u)}</strong>`).join('<br>')}</p>` : ''}
-        ${field('publicUrl', 'Adresse en ligne (plus tard, pour les QR codes)', 'url')}
+        ${field('publicUrl', 'Adresse imprimée dans les QR codes (facultatif, sinon l’adresse actuelle)', 'url')}
       </section>
       <section class="card stack-sm"><h2>Données</h2>
-        <p class="muted small">Tout est enregistré dans le dossier <code>data/</code> à côté de l'app. Une sauvegarde est faite avant chaque action ci-dessous.</p>
+        <p class="muted small">${info.hosted ? 'Tout est enregistré dans la base en ligne de l\u2019app (Netlify).' : 'Tout est enregistré dans le dossier <code>data/</code> à côté de l\u2019app.'} Une sauvegarde est faite avant chaque action ci-dessous.</p>
         <a class="btn btn-ghost" href="/api/state${store.key ? '?key=' + encodeURIComponent(store.key) : ''}" download="classeur-mariage.json">Télécharger une copie (JSON)</a>
+        <label class="btn btn-ghost" for="imp">Importer une copie (JSON)</label>
+        <input id="imp" type="file" accept="application/json,.json" class="sr-only" data-change="${act(async (el) => { const f = el.files[0]; if (!f) return; let payload; try { payload = JSON.parse(await f.text()); } catch { toast('Fichier illisible', 'ko'); el.value = ''; return; } await importCopy(payload); el.value = ''; })}">
+        <p class="muted small">Pour passer de la version sur l’ordinateur à la version en ligne : « Télécharger une copie » d’un côté, « Importer une copie » de l’autre. L’import remplace tout, après une sauvegarde automatique.</p>
         ${arm('demo', 'Charger les données d’exemple', () => resetAll('demo'))}
         ${arm('empty', 'Repartir de zéro', () => resetAll('empty'))}
       </section>

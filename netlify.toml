@@ -1,0 +1,18 @@
+# Version en ligne sur Netlify.
+# Le site (dossier public/) est servi tel quel ; /api/* passe par netlify/functions/api.mjs.
+# Le mot de passe se règle dans Netlify : variable d'environnement APP_PASSWORD (jamais dans ce fichier).
+
+[build]
+  publish = "public"
+  command = "echo 'Aucune compilation nécessaire'"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "same-origin"
+    X-Content-Type-Options = "nosniff"

@@ -60,18 +60,34 @@ Au lancement, le terminal affiche aussi une adresse du type `http://192.168.1.12
 - Une sauvegarde automatique est faite chaque jour dans `data/snapshots/`, gardée 60 jours. Une autre est faite avant chaque restauration ou remise à zéro.
 - Pour une copie de sécurité, copiez le dossier `data/`, ou utilisez **Réglages → Télécharger une copie**.
 
-## Plus tard : mise en ligne
+## Mettre l'app en ligne sur Netlify (avec mot de passe)
 
-L'app a besoin d'un hébergeur qui fait tourner Node.js et garde un disque persistant pour `data/`, par exemple Render, Railway ou Fly.io. Netlify ne convient pas. Avant de la mettre en ligne :
+L'app est prête pour Netlify : le site est servi depuis `public/`, les données sont stockées dans **Netlify Blobs** (le stockage intégré à Netlify), et tout accès aux données demande le mot de passe. Sans mot de passe configuré, la version en ligne refuse de servir les données.
 
-- définissez la variable `APP_PASSWORD` : l'app demandera alors un mot de passe ;
-- renseignez l'adresse en ligne dans **Réglages**, puis réimprimez les étiquettes pour que les QR codes pointent vers la bonne adresse.
+1. Sur https://app.netlify.com : **Add new project → Import an existing project → GitHub**, puis choisissez `classeur-mariage`. Autorisez Netlify à voir ce dépôt privé s'il le demande.
+2. Netlify lit `netlify.toml` tout seul : ne changez rien aux réglages de build.
+3. Avant de lancer le déploiement, ou juste après : **Project configuration → Environment variables → Add a variable**.
+   - Key : `APP_PASSWORD`
+   - Value : votre mot de passe
+   - Scopes : laissez « All scopes », ou au minimum **Functions**.
+4. Lancez le déploiement. Si vous avez ajouté la variable après, faites **Deploys → Trigger deploy → Deploy project**.
+5. Vous pouvez changer l'adresse dans **Project configuration → Change project name** (par exemple `classeur-yd`, qui donne `classeur-yd.netlify.app`).
+
+Sur chaque appareil, le mot de passe est demandé une seule fois, puis retenu. Le lien « Se déconnecter » en bas du menu l'efface.
+
+**À savoir :**
+- La synchro en ligne se fait toutes les 10 secondes, et immédiatement quand on revient sur l'app. En local, elle est instantanée.
+- La base en ligne est séparée de celle de votre ordinateur. Pour reprendre ce que vous avez saisi en local : **Réglages → Télécharger une copie** en local, puis **Réglages → Importer une copie** en ligne.
+- Chaque envoi de code sur GitHub déclenche un nouveau déploiement Netlify, qui consomme des crédits sur les offres à crédits. Mieux vaut regrouper les modifications.
+- Les données ne sont jamais dans le dépôt GitHub. Le mot de passe non plus : il vit uniquement dans la variable `APP_PASSWORD` de Netlify.
 
 ## Pour les curieux : le code
 
-- `server.js` : serveur et base de données (aucune dépendance), historique, validations, sauvegardes, temps réel.
+- `lib/core.js` : la logique de la base (historique, validations, sauvegardes), commune aux deux versions.
+- `server.js` : version locale, données dans `data/` (aucune dépendance à installer).
+- `netlify/functions/api.mjs` + `lib/blobs-adapter.js` : version en ligne, données dans Netlify Blobs.
 - `seed.js` : structure de départ et données d'exemple.
 - `public/` : l'interface (HTML, CSS, JavaScript sans étape de compilation).
 - `public/js/vendor/qrcode.js` : générateur de QR codes (Kazuhiko Arase, licence MIT).
 
-Variables possibles : `PORT` (3000 par défaut), `DATA_DIR`, `APP_PASSWORD`.
+Variables possibles : `PORT` (3000 par défaut), `DATA_DIR`, `APP_PASSWORD` (facultatif en local, obligatoire en ligne).

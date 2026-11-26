@@ -41,7 +41,28 @@ export async function refresh() {
 }
 
 let es = null;
+let pollTimer = null;
+
+// En ligne (Netlify) : pas de connexion permanente possible, on vérifie la version toutes les 10 s
+// tant que l'onglet est visible, et dès qu'on revient sur l'app.
+async function checkVersion() {
+  if (document.visibilityState !== 'visible') return;
+  try {
+    const { version } = await call('/api/version');
+    if (!store.online) { store.online = true; emit(); }
+    if (version !== store.version) await refresh();
+  } catch { if (store.online) { store.online = false; emit(); } }
+}
+
 export function connect() {
+  if (store.info && store.info.realtime === 'poll') {
+    store.online = true;
+    clearInterval(pollTimer);
+    pollTimer = setInterval(checkVersion, 10000);
+    document.addEventListener('visibilitychange', checkVersion);
+    window.addEventListener('focus', checkVersion);
+    return;
+  }
   if (es) es.close();
   es = new EventSource('/api/events' + (store.key ? '?key=' + encodeURIComponent(store.key) : ''));
   es.addEventListener('change', (e) => {
@@ -81,7 +102,8 @@ export const decide = (id, action) => post('/api/pending/' + id + '/' + action, 
 export const listSnapshots = () => call('/api/snapshots/list', {});
 export const createSnapshot = (label) => post('/api/snapshots/create', { label }, 'Point de sauvegarde créé');
 export const restoreSnapshot = (name) => post('/api/snapshots/restore', { name }, 'Base restaurée');
-export const resetAll = (mode) => post('/api/reset', { mode }, mode === 'demo' ? 'Exemple chargé' : 'Base remise à zéro');
+export const importCopy = (payload) => post('/api/import', { payload }, 'Copie importée');
+export const resetAll =(mode) => post('/api/reset', { mode }, mode === 'demo' ? 'Exemple chargé' : 'Base remise à zéro');
 
 // Raccourcis de lecture
 export const D = () => store.data;
